@@ -1,0 +1,29 @@
+ AGPR_V2/README.md                  |    2 [32m+[m
+ AGPR_V2/admin.php                  |  284 [32m++++++++++++[m
+ AGPR_V2/agregar_producto.php       |  402 [32m+++++++++++++++++[m
+ AGPR_V2/catalogo.php               |  847 [32m+++++++++++++++++++++++++++++++++++[m
+ AGPR_V2/checkout.php               | 1310 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ AGPR_V2/conexion.php               |   29 [32m++[m
+ AGPR_V2/css/asistente.css          |  403 [32m+++++++++++++++++[m
+ AGPR_V2/css/estilos.css            | 1294 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ AGPR_V2/css/pulido.css             |  921 [32m++++++++++++++++++++++++++++++++++++++[m
+ AGPR_V2/cuenta.php                 |  652 [32m+++++++++++++++++++++++++++[m
+ AGPR_V2/img/cascos.jpg             |  Bin [31m0[m -> [32m61795[m bytes
+ AGPR_V2/img/fondo-agpr.png         |  Bin [31m0[m -> [32m2689976[m bytes
+ AGPR_V2/img/guantes.jpg            |  Bin [31m0[m -> [32m63301[m bytes
+ AGPR_V2/img/intercomunicadores.jpg |  Bin [31m0[m -> [32m8470[m bytes
+ AGPR_V2/img/isotipo.png            |  Bin [31m0[m -> [32m1083671[m bytes
+ AGPR_V2/img/logo.png               |  Bin [31m0[m -> [32m932684[m bytes
+ AGPR_V2/img/moto-portada.jpg       |  Bin [31m0[m -> [32m45458[m bytes
+ AGPR_V2/img/raider.png             |  Bin [31m0[m -> [32m1514180[m bytes
+ AGPR_V2/img/soportes.jpg           |  Bin [31m0[m -> [32m71766[m bytes
+ AGPR_V2/index.php                  |  691 [32m++++++++++++++++++++++++++++[m
+ AGPR_V2/js/checkout-enlace.js      |   34 [32m++[m
+ AGPR_V2/js/contacto.js             |   11 [32m+[m
+ AGPR_V2/js/script.js               | 1050 [32m+++++++++++++++++++++++++++++++++++++++++++[m
+ AGPR_V2/login.php                  |  343 [32m++++++++++++++[m
+ AGPR_V2/producto.php               |  463 [32m+++++++++++++++++++[m
+ AGPR_V2/prueba_conexion.php        |    5 [32m+[m
+ AGPR_V2/registro.php               |  348 [32m+++++++++++++++[m
+ README.md                          |    3 [32m+[m[31m-[m
+ 28 files changed, 9090 insertions(+), 2 deletions(-)

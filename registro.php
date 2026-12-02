@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>AGPR | Crear cuenta</title>
 
-    <link rel="icon" href="img/isotipo.png">
+    <link rel="icon" href="img/isotipo.png?v=logo-alpha-2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="contenedor-header">
 
         <a class="marca" href="index.php">
-            <img class="logo" src="img/logo.png" alt="AGPR">
+            <img class="logo" src="img/logo.png?v=logo-alpha-2" alt="AGPR">
         </a>
 
         <nav class="menu" aria-label="Navegación principal">
@@ -265,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="footer-marca">
 
-            <img src="img/logo.png" alt="AGPR">
+            <img src="img/logo.png?v=logo-alpha-2" alt="AGPR">
 
             <p>
                 Equipa tu ruta. Accesorios para acompañarte

@@ -17,7 +17,9 @@
 
     <title>Finalizar compra | AGPR</title>
 
-    <link rel="icon" type="image/png" href="img/isotipo.png">
+    <link rel="stylesheet" href="css/seguimiento.css?v=1">
+
+    <link rel="icon" type="image/png" href="img/isotipo.png?v=logo-alpha-2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,6 +96,8 @@
             width: 150px;
             max-height: 75px;
             object-fit: contain;
+            background: transparent;
+            box-shadow: none;
         }
 
         .volver {
@@ -445,17 +449,6 @@
             font-family: 'Rajdhani', sans-serif;
         }
 
-        .mensaje-demo {
-            padding: 16px;
-            background: rgba(227,39,53,.07);
-            border: 1px solid rgba(227,39,53,.3);
-            border-radius: 9px;
-            color: #ddd;
-            line-height: 1.7;
-            font-size: 13px;
-            margin-bottom: 24px;
-        }
-
         .acciones-confirmacion {
             display: flex;
             gap: 12px;
@@ -531,7 +524,7 @@
             <a href="index.php">
                 <img
                     class="logo"
-                    src="img/logo.png"
+                    src="img/logo.png?v=logo-alpha-2"
                     alt="Logotipo AGPR">
             </a>
 
@@ -557,8 +550,8 @@
                 <h1>FINALIZAR COMPRA</h1>
 
                 <p class="subtitulo">
-                    Completa tus datos de entrega y selecciona
-                    una forma de pago para simular tu pedido.
+                    Completa tus datos de entrega y paga con
+                    Stripe o Mercado Pago.
                 </p>
             </div>
 
@@ -683,16 +676,16 @@
                                 <input
                                     type="radio"
                                     name="metodo"
-                                    value="tarjeta"
+                                    value="stripe"
                                     checked>
 
                                 <span>
                                     <strong>
-                                        💳 Tarjeta de crédito o débito
+                                        Stripe
                                     </strong>
 
                                     <small>
-                                        Pago simulado con tarjeta
+                                        Tarjeta en Checkout de Stripe
                                     </small>
                                 </span>
                             </label>
@@ -701,22 +694,23 @@
                                 <input
                                     type="radio"
                                     name="metodo"
-                                    value="transferencia">
+                                    value="mercadopago">
 
                                 <span>
                                     <strong>
-                                        🏦 Transferencia bancaria
+                                        Mercado Pago
                                     </strong>
 
                                     <small>
-                                        Pago simulado por transferencia
+                                        Checkout Pro de Mercado Pago
                                     </small>
                                 </span>
                             </label>
 
                             <div class="aviso" id="aviso-metodo">
-                                No solicitamos números de tarjeta,
-                                CVV ni datos bancarios.
+                                AGPR no guarda números de tarjeta.
+                                Sin llaves en el entorno se abre un pago de prueba;
+                                con llaves, la pasarela real.
                             </div>
 
                         </section>
@@ -747,7 +741,7 @@
                             class="boton boton-confirmar"
                             id="confirmar"
                             disabled>
-                            CONFIRMAR PEDIDO DE PRUEBA
+                            PAGAR PEDIDO
                         </button>
 
                     </aside>
@@ -826,8 +820,8 @@
                             Estado
                         </span>
 
-                        <strong class="dato-valor">
-                            Confirmado · Simulación
+                        <strong class="dato-valor" id="estado-pedido">
+                            Pedido confirmado
                         </strong>
                     </div>
 
@@ -854,12 +848,7 @@
 
             </div>
 
-            <div class="mensaje-demo">
-                Este pedido es una demostración académica.
-                No se realizó ningún cobro ni transferencia,
-                no se registró en una base de datos y
-                no se generó ningún envío.
-            </div>
+            <div id="seguimiento-pedido"></div>
 
             <div class="acciones-confirmacion">
 
@@ -886,6 +875,7 @@
         · Proyecto académico de demostración
     </footer>
 
+    <script src="js/seguimiento.js?v=1"></script>
     <script>
         'use strict';
 
@@ -945,7 +935,10 @@
                                     0,
                                     Math.floor(Number(item.cantidad) || 0)
                                 )
-                            )
+                            ),
+                            oferta: Number(item.oferta) > 0
+                                ? Number(item.oferta)
+                                : null
                         }))
                         .filter(item =>
                             productos.some(
@@ -963,7 +956,13 @@
          * CREAR ELEMENTO VISUAL DE PRODUCTO
          */
 
-        function crearFilaProducto(producto, cantidad) {
+        function precioUnitario(producto, item) {
+            const oferta = Number(item && item.oferta);
+
+            return oferta > 0 ? oferta : producto.precio;
+        }
+
+        function crearFilaProducto(producto, cantidad, unitario) {
             const fila = document.createElement('div');
             fila.className = 'producto';
 
@@ -992,7 +991,7 @@
             precio.className = 'precio';
 
             precio.textContent = formatoDinero.format(
-                producto.precio * cantidad
+                (unitario || producto.precio) * cantidad
             );
 
             fila.append(
@@ -1044,13 +1043,15 @@
                     return;
                 }
 
-                totalPedido +=
-                    producto.precio * item.cantidad;
+                const unitario = precioUnitario(producto, item);
+
+                totalPedido += unitario * item.cantidad;
 
                 listaPedido.appendChild(
                     crearFilaProducto(
                         producto,
-                        item.cantidad
+                        item.cantidad,
+                        unitario
                     )
                 );
             });
@@ -1080,17 +1081,9 @@
                     return;
                 }
 
-                if (seleccionado.value === 'tarjeta') {
-                    avisoMetodo.textContent =
-                        'Pago con tarjeta simulado. ' +
-                        'No se solicitan números bancarios ' +
-                        'ni se realizan cargos.';
-                } else {
-                    avisoMetodo.textContent =
-                        'Transferencia simulada. ' +
-                        'No se proporcionan cuentas bancarias ' +
-                        'ni se transfiere dinero.';
-                }
+                avisoMetodo.textContent = seleccionado.value === 'stripe'
+                    ? 'Stripe abre su checkout hospedado. Sin llave secreta, AGPR usa el pago de prueba.'
+                    : 'Mercado Pago abre Checkout Pro. Sin access token, AGPR usa el pago de prueba.';
             });
 
         });
@@ -1114,136 +1107,115 @@
          * CONFIRMAR COMPRA SIMULADA
          */
 
-        formulario.addEventListener('submit', evento => {
+        function pintarPedidoGuardado(pedido) {
+            const fecha = new Date(pedido.fecha);
+            document.getElementById('numero-pedido').textContent = pedido.numero;
+            document.getElementById('fecha-pedido').textContent =
+                new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short' }).format(fecha);
+            document.getElementById('metodo-confirmacion').textContent = pedido.metodo;
+            document.getElementById('mensaje-confirmacion').textContent =
+                pedido.estado === 'pendiente'
+                    ? '¡Gracias, ' + pedido.nombre + '! El pago quedó pendiente. Guardamos el pedido y su guía.'
+                    : '¡Gracias, ' + pedido.nombre + '! El pago quedó registrado. Aquí está tu pedido y la guía.';
+
+            const productosConfirmados = document.getElementById('productos-confirmados');
+            productosConfirmados.replaceChildren();
+            (pedido.productos || []).forEach(linea => {
+                const fila = document.createElement('div');
+                fila.className = 'fila-producto';
+                const nombre = document.createElement('span');
+                nombre.textContent = linea.cantidad + ' × ' + linea.nombre;
+                const precio = document.createElement('strong');
+                precio.textContent = formatoDinero.format(linea.precio * linea.cantidad);
+                fila.append(nombre, precio);
+                productosConfirmados.appendChild(fila);
+            });
+
+            const entrega = new Date(fecha.getTime() + 2 * 24 * 60 * 60 * 1000);
+            entrega.setHours(18, 0, 0, 0);
+            pedido.etaTexto = new Intl.DateTimeFormat('es-MX', {
+                dateStyle: 'full',
+                timeStyle: 'short'
+            }).format(entrega);
+            pedido.paso = pedido.estado === 'pagado' ? 1 : 0;
+
+            if (window.AGPRSeguimiento) {
+                AGPRSeguimiento.guardar(pedido);
+                AGPRSeguimiento.pintar(
+                    document.getElementById('seguimiento-pedido'),
+                    pedido
+                );
+            }
+
+            document.getElementById('total-confirmado').textContent =
+                formatoDinero.format(pedido.total);
+            document.getElementById('checkout').classList.add('oculto');
+            document.getElementById('confirmacion').classList.remove('oculto');
+
+            if (pedido.estado === 'pagado' || pedido.estado === 'pendiente') {
+                try {
+                    localStorage.removeItem(CLAVE_CARRITO);
+                } catch (error) {
+                    // La confirmación puede continuar.
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function cargarPedidoGuardado(token) {
+            const respuesta = await fetch('api/pedido.php?token=' + encodeURIComponent(token));
+            if (!respuesta.ok) {
+                return;
+            }
+            pintarPedidoGuardado(await respuesta.json());
+        }
+
+        formulario.addEventListener('submit', async evento => {
             evento.preventDefault();
 
-            if (!formulario.reportValidity()) {
+            if (!formulario.reportValidity() || carrito.length === 0 || totalPedido <= 0) {
                 return;
             }
 
-            if (carrito.length === 0 || totalPedido <= 0) {
+            const metodo = document.querySelector('input[name="metodo"]:checked');
+            if (!metodo) {
                 return;
             }
 
-            const nombre = document.getElementById(
-                'nombre'
-            ).value.trim();
-
-            const metodoSeleccionado =
-                document.querySelector(
-                    'input[name="metodo"]:checked'
-                );
-
-            if (!metodoSeleccionado) {
-                return;
-            }
-
-            const metodo =
-                metodoSeleccionado.value === 'tarjeta'
-                    ? 'Tarjeta de crédito o débito'
-                    : 'Transferencia bancaria';
-
-            const fecha = new Date();
-
-            const fechaFormateada =
-                new Intl.DateTimeFormat(
-                    'es-MX',
-                    {
-                        dateStyle: 'long',
-                        timeStyle: 'short'
-                    }
-                ).format(fecha);
-
-            /*
-             * INFORMACIÓN GENERAL
-             */
-
-            document.getElementById(
-                'numero-pedido'
-            ).textContent = generarNumeroPedido();
-
-            document.getElementById(
-                'fecha-pedido'
-            ).textContent = fechaFormateada;
-
-            document.getElementById(
-                'metodo-confirmacion'
-            ).textContent = metodo;
-
-            document.getElementById(
-                'mensaje-confirmacion'
-            ).textContent =
-                '¡Gracias, ' + nombre + '! ' +
-                'Tu pedido de demostración ha sido confirmado. ' +
-                'Aquí puedes revisar los detalles de tu compra simulada.';
-
-            /*
-             * COPIAR PRODUCTOS A CONFIRMACIÓN
-             */
-
-            const productosConfirmados =
-                document.getElementById(
-                    'productos-confirmados'
-                );
-
-            productosConfirmados.replaceChildren();
-
-            carrito.forEach(item => {
-                const producto = productos.find(
-                    producto => producto.id === item.id
-                );
-
-                if (!producto) {
-                    return;
-                }
-
-                productosConfirmados.appendChild(
-                    crearFilaProducto(
-                        producto,
-                        item.cantidad
-                    )
-                );
-            });
-
-            /*
-             * MOSTRAR TOTAL
-             */
-
-            document.getElementById(
-                'total-confirmado'
-            ).textContent =
-                formatoDinero.format(totalPedido);
-
-            /*
-             * CAMBIAR DE PANTALLA
-             */
-
-            document.getElementById(
-                'checkout'
-            ).classList.add('oculto');
-
-            document.getElementById(
-                'confirmacion'
-            ).classList.remove('oculto');
-
-            /*
-             * VACIAR CARRITO DE DEMOSTRACIÓN
-             */
+            const confirmar = document.getElementById('confirmar');
+            confirmar.disabled = true;
 
             try {
-                localStorage.removeItem(CLAVE_CARRITO);
+                const respuesta = await fetch('api/checkout.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        proveedor: metodo.value,
+                        nombre: document.getElementById('nombre').value,
+                        apellido: document.getElementById('apellido').value,
+                        correo: document.getElementById('correo').value,
+                        telefono: document.getElementById('telefono').value,
+                        direccion: document.getElementById('direccion').value,
+                        ciudad: document.getElementById('ciudad').value,
+                        estado: document.getElementById('estado').value,
+                        cp: document.getElementById('cp').value,
+                        items: carrito.map(item => ({
+                            id: item.id,
+                            cantidad: item.cantidad
+                        }))
+                    })
+                });
+                const datos = await respuesta.json();
+                if (!respuesta.ok || !datos.url) {
+                    avisoMetodo.textContent = datos.error || 'No se pudo iniciar el pago.';
+                    confirmar.disabled = false;
+                    return;
+                }
+                window.location.href = datos.url;
             } catch (error) {
-                // La confirmación puede continuar.
+                avisoMetodo.textContent = 'No se pudo conectar con el pago.';
+                confirmar.disabled = false;
             }
-
-            /*
-             * REGRESAR AL INICIO DE LA PÁGINA
-             */
-
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
         });
 
         /*
@@ -1276,7 +1248,16 @@
             mostrarPedido();
         }
 
-        iniciarCheckout();
+        iniciarCheckout().then(() => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('pago') === 'fallido') {
+                avisoMetodo.textContent = 'El pago no se completó. El pedido quedó registrado como rechazado y puedes intentar de nuevo.';
+            }
+            const token = params.get('token');
+            if (token && params.get('pago') !== 'fallido') {
+                cargarPedidoGuardado(token);
+            }
+        });
 
     </script>
 

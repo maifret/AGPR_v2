@@ -3,6 +3,8 @@
 
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/includes/productos.php';
+require_once __DIR__ . '/includes/rebajas.php';
+require_once __DIR__ . '/includes/promociones.php';
 
 agprRequiereTablas($conexion);
 
@@ -17,7 +19,18 @@ $descripciones = [
     "cascos" => "Explora opciones para acompañarte en cada recorrido.",
     "guantes" => "Comodidad y estilo para llevar el control de tu ruta.",
     "soportes" => "Lleva tu celular a la vista con nuestros soportes para motocicleta.",
-    "intercomunicadores" => "Mantente comunicado durante tus recorridos."
+    "intercomunicadores" => "Mantente comunicado durante tus recorridos.",
+    "visores" => "Micas de repuesto para el día, el sol y la mañana fría.",
+    "pinlock" => "Láminas interiores para cortar el vaho del visor.",
+    "rodilleras" => "Cobertura de rodilla para la ciudad, la ruta y la pista.",
+    "coderas" => "Protección de codo para completar el equipo.",
+    "monotrajes" => "Trajes de una pieza para la ruta y la pista.",
+    "aditamentos" => "Tornillería, espejos y defensas para la moto.",
+    "full-system" => "Escapes completos, de la cabeza al silenciador.",
+    "puntas-escape" => "Salidas de repuesto para cerrar el silenciador.",
+    "rines" => "Rines de muestra para el eje delantero y el trasero.",
+    "llantas" => "Dibujos de ciudad, ruta y camino mixto.",
+    "parches-llanta" => "Parches, mechas y palancas para una ponchadura."
 ];
 
 $etiquetas = [
@@ -43,11 +56,22 @@ if (!is_string($busqueda)) {
 
 $busqueda = trim($busqueda);
 
+$catalogoCompleto = listarProductos($conexion, [
+    'solo_activos' => true,
+]);
+
 $productosFiltrados = listarProductos($conexion, [
     'solo_activos' => true,
     'categoria' => $categoria,
     'buscar' => $busqueda,
 ]);
+
+$ofertasDestacadas = agprOfertasDesdePromociones($conexion);
+$promosPorId = [];
+foreach ($ofertasDestacadas as $ofertaPromo) {
+    $promosPorId[(int) $ofertaPromo['producto']['id']] = $ofertaPromo;
+}
+$vistaGeneral = $categoria === 'todos';
 
 function escapar($valor) {
     return htmlspecialchars(
@@ -89,7 +113,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
     <title><?= escapar($titulo) ?> | AGPR</title>
 
-    <link rel="icon" type="image/png" href="img/isotipo.png">
+    <link rel="icon" type="image/png" href="img/isotipo.png?v=logo-alpha-2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,20 +196,8 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
             max-width: 650px;
         }
 
-        .catalogo-refinado .filtros {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin: 0 0 24px;
-            padding-bottom: 23px;
-            border-bottom: 1px solid #343434;
-        }
-
         .catalogo-refinado .filtro {
             padding: 10px 17px;
-            font-size: 16px;
             border-radius: 8px;
             text-decoration: none;
         }
@@ -343,10 +355,6 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
                 margin-bottom: 22px;
             }
 
-            .catalogo-refinado .filtros {
-                gap: 8px;
-            }
-
             .catalogo-refinado .filtro {
                 padding: 9px 12px;
                 font-size: 15px;
@@ -361,6 +369,8 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
             }
         }
     </style>
+    <link rel="stylesheet" href="css/filtros-carril.css?v=5">
+    <link rel="stylesheet" href="css/modal-producto.css?v=2">
 </head>
 
 <body>
@@ -371,7 +381,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
             <a href="index.php" class="marca" aria-label="AGPR - Inicio">
                 <img
-                    src="img/logo.png"
+                    src="img/logo.png?v=logo-alpha-2"
                     alt="Logotipo AGPR"
                     class="logo">
             </a>
@@ -467,34 +477,177 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
                 </div>
 
                 <!-- FILTROS -->
-                <nav
-                    class="filtros"
-                    aria-label="Categorías de productos">
+                <div class="filtros-carril" data-carril data-centrar-activo>
+                    <button
+                        type="button"
+                        class="filtros-flecha filtros-flecha-izq"
+                        aria-label="Categorías anteriores"
+                        disabled>
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </button>
 
-                    <?php foreach ($categorias as $clave => $nombre): ?>
+                    <div class="filtros-marco">
+                        <nav
+                            class="filtros"
+                            data-pista
+                            aria-label="Categorías de productos">
 
-                        <a
-                            href="<?= escapar(urlCategoria($clave, $busqueda)) ?>"
-                            class="filtro <?= $categoria === $clave ? 'activo' : '' ?>"
-                            <?= $categoria === $clave ? 'aria-current="page"' : '' ?>>
+                            <?php foreach ($categorias as $clave => $nombre): ?>
+                                <?php if ($clave === 'todos') continue; ?>
+                                <?php $esActiva = $categoria === $clave; ?>
 
-                            <?= escapar($nombre) ?>
+                                <a
+                                    href="<?= escapar($esActiva ? urlCategoria('todos', $busqueda) : urlCategoria($clave, $busqueda)) ?>"
+                                    class="filtro <?= $esActiva ? 'activo' : '' ?>"
+                                    <?= $esActiva ? 'aria-current="page" title="Volver a todas las categorías"' : '' ?>>
 
-                        </a>
+                                    <?= escapar($nombre) ?>
 
-                    <?php endforeach; ?>
+                                </a>
 
-                </nav>
+                            <?php endforeach; ?>
+
+                        </nav>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="filtros-flecha filtros-flecha-der"
+                        aria-label="Categorías siguientes">
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <?php if ($ofertasDestacadas): ?>
+                    <section class="rebajas" aria-labelledby="titulo-rebajas">
+                        <div class="rebajas-encabezado">
+                            <span class="seccion-etiqueta">OFERTAS</span>
+                            <h2 id="titulo-rebajas">Rebajas de la semana</h2>
+                        </div>
+
+                        <div class="filtros-carril rebajas-carril" data-carril data-autoplay>
+                            <button
+                                type="button"
+                                class="filtros-flecha filtros-flecha-izq"
+                                aria-label="Rebajas anteriores"
+                                disabled>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                                    <path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                            </button>
+
+                            <div class="filtros-marco">
+                                <div class="rebajas-pista" data-pista>
+                                    <?php foreach ($ofertasDestacadas as $oferta): ?>
+                                        <?php $productoOferta = $oferta['producto']; ?>
+                                        <article
+                                            class="rebaja-tarjeta"
+                                            data-id="<?= (int) $productoOferta['id'] ?>"
+                                            data-nombre="<?= escapar($productoOferta['nombre']) ?>"
+                                            data-categoria="<?= escapar($productoOferta['categoria_nombre']) ?>"
+                                            data-descripcion="<?= escapar($productoOferta['descripcion']) ?>"
+                                            data-imagen="<?= escapar($productoOferta['imagen']) ?>"
+                                            data-precio="<?= (int) $oferta['lista'] ?>"
+                                            data-precio-oferta="<?= (int) $oferta['oferta'] ?>"
+                                            data-rebaja="<?= (int) $oferta['porcentaje'] ?>"
+                                            data-stock="<?= (int) $productoOferta['stock'] ?>">
+                                            <a
+                                                class="rebaja-imagen"
+                                                href="producto.php?id=<?= (int) $productoOferta['id'] ?>">
+                                                <img
+                                                    src="<?= escapar($productoOferta['imagen']) ?>"
+                                                    alt="<?= escapar($productoOferta['nombre']) ?>"
+                                                    loading="lazy">
+                                                <span class="rebaja-badge">Rebaja <?= (int) $oferta['porcentaje'] ?>%</span>
+                                            </a>
+                                            <div class="rebaja-cuerpo">
+                                                <span class="rebaja-tipo"><?= escapar($productoOferta['categoria_nombre']) ?></span>
+                                                <h3>
+                                                    <a href="producto.php?id=<?= (int) $productoOferta['id'] ?>">
+                                                        <?= escapar($productoOferta['nombre']) ?>
+                                                    </a>
+                                                </h3>
+                                                <p class="rebaja-precios">
+                                                    <span class="rebaja-lista">$<?= number_format($oferta['lista'], 0) ?> MXN</span>
+                                                    <strong class="rebaja-oferta">$<?= number_format($oferta['oferta'], 0) ?> MXN</strong>
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    class="btn-agregar"
+                                                    data-id="<?= (int) $productoOferta['id'] ?>"
+                                                    data-precio-oferta="<?= (int) $oferta['oferta'] ?>"
+                                                    <?= $productoOferta['stock'] < 1 ? 'disabled' : '' ?>>
+                                                    <?= $productoOferta['stock'] < 1 ? 'Agotado' : 'Agregar al carrito' ?>
+                                                </button>
+                                            </div>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="filtros-flecha filtros-flecha-der"
+                                aria-label="Rebajas siguientes">
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                                    <path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </section>
+                <?php endif; ?>
+
+                <?php
+                    $gruposCatalogo = [];
+
+                    foreach ($productosFiltrados as $producto) {
+                        $gruposCatalogo[$producto["categoria"]][] = $producto;
+                    }
+
+                    $ordenGrupos = [];
+
+                    foreach ($categorias as $claveGrupo => $nombreGrupo) {
+                        if ($claveGrupo === "todos" || empty($gruposCatalogo[$claveGrupo])) {
+                            continue;
+                        }
+
+                        $ordenGrupos[] = $claveGrupo;
+                    }
+
+                    foreach ($gruposCatalogo as $claveGrupo => $productosGrupo) {
+                        if (!in_array($claveGrupo, $ordenGrupos, true)) {
+                            $ordenGrupos[] = $claveGrupo;
+                        }
+                    }
+
+                    $cantidadMostrada = 0;
+
+                    foreach ($ordenGrupos as $claveConteo) {
+                        $totalGrupo = count($gruposCatalogo[$claveConteo]);
+                        $cantidadMostrada += ($vistaGeneral && $totalGrupo > 4) ? 4 : $totalGrupo;
+                    }
+                ?>
 
                 <!-- CONTADOR -->
                 <div class="catalogo-refinado-resultados">
-
                     <p class="resultados-contador">
-                        <?= count($productosFiltrados) ?>
-                        <?= count($productosFiltrados) === 1
+                        <?= $cantidadMostrada ?>
+                        <?= $cantidadMostrada === 1
                             ? "producto encontrado"
                             : "productos encontrados" ?>
                     </p>
+
+                    <?php if (!$vistaGeneral): ?>
+                        <a
+                            class="catalogo-limpiar"
+                            href="<?= escapar(urlCategoria('todos', $busqueda)) ?>">
+                            Todas las categorías
+                        </a>
+                    <?php endif; ?>
 
                     <?php if ($busqueda !== ""): ?>
                         <a
@@ -507,16 +660,57 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
                 </div>
 
-                <!-- PRODUCTOS -->
-                <div
-                    class="contenedor-productos"
-                    id="lista-productos">
+                <!-- PRODUCTOS, AGRUPADOS POR TIPO -->
+                <div id="lista-productos">
 
-                    <?php foreach ($productosFiltrados as $producto): ?>
+                    <?php foreach ($ordenGrupos as $claveGrupo): ?>
+                        <?php
+                            $productosGrupo = $gruposCatalogo[$claveGrupo];
+                            $cantidadGrupo = count($productosGrupo);
+                            $nombreGrupo = $categorias[$claveGrupo]
+                                ?? ($productosGrupo[0]["categoria_nombre"] ?? $claveGrupo);
+                            $productosVisibles = ($vistaGeneral && $cantidadGrupo > 4)
+                                ? array_slice($productosGrupo, 0, 4)
+                                : $productosGrupo;
+                        ?>
+
+                        <section
+                            class="grupo-categoria"
+                            id="grupo-<?= escapar($claveGrupo) ?>">
+
+                            <header class="grupo-categoria-encabezado">
+                                <h2><?= escapar($nombreGrupo) ?></h2>
+                                <?php if ($vistaGeneral && $cantidadGrupo > count($productosVisibles)): ?>
+                                    <a
+                                        class="grupo-ver-todos"
+                                        href="<?= escapar(urlCategoria($claveGrupo, $busqueda)) ?>">
+                                        Ver todos (<?= $cantidadGrupo ?>)
+                                    </a>
+                                <?php else: ?>
+                                    <span class="grupo-categoria-cuenta">
+                                        <?= $cantidadGrupo ?>
+                                        <?= $cantidadGrupo === 1 ? "producto" : "productos" ?>
+                                    </span>
+                                <?php endif; ?>
+                            </header>
+
+                            <div class="contenedor-productos">
+
+                    <?php foreach ($productosVisibles as $producto): ?>
 
                         <article
                             class="producto"
-                            data-id="<?= (int) $producto["id"] ?>">
+                            data-id="<?= (int) $producto["id"] ?>"
+                            data-nombre="<?= escapar($producto["nombre"]) ?>"
+                            data-categoria="<?= escapar($producto["categoria_nombre"] ?? $producto["categoria"]) ?>"
+                            data-descripcion="<?= escapar($producto["descripcion"]) ?>"
+                            data-imagen="<?= escapar($producto["imagen"]) ?>"
+                            data-precio="<?= (int) $producto["precio"] ?>"
+                            <?php if (isset($promosPorId[(int) $producto['id']])): ?>
+                            data-precio-oferta="<?= (int) $promosPorId[(int) $producto['id']]['oferta'] ?>"
+                            data-rebaja="<?= (int) $promosPorId[(int) $producto['id']]['porcentaje'] ?>"
+                            <?php endif; ?>
+                            data-stock="<?= (int) $producto["stock"] ?>">
 
                             <a
                                 class="producto-enlace-imagen"
@@ -579,6 +773,9 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
                                     type="button"
                                     class="btn-agregar"
                                     data-id="<?= (int) $producto["id"] ?>"
+                                    <?php if (isset($promosPorId[(int) $producto['id']])): ?>
+                                    data-precio-oferta="<?= (int) $promosPorId[(int) $producto['id']]['oferta'] ?>"
+                                    <?php endif; ?>
                                     <?= $producto["stock"] < 1 ? 'disabled' : '' ?>>
                                     <?= $producto["stock"] < 1 ? 'Agotado' : 'Agregar al carrito' ?>
                                 </button>
@@ -587,6 +784,10 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
                         </article>
 
+                    <?php endforeach; ?>
+
+                            </div>
+                        </section>
                     <?php endforeach; ?>
 
                 </div>
@@ -692,7 +893,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
             <div class="footer-marca">
 
-                <img src="img/logo.png" alt="AGPR">
+                <img src="img/logo.png?v=logo-alpha-2" alt="AGPR">
 
                 <p>
                     Equipa tu ruta. Accesorios para
@@ -756,7 +957,35 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
     </footer>
 
-    <script src="js/script.js"></script>
+    <script src="js/script.js?v=modal-20261202"></script>
+    <script src="js/filtros-carril.js?v=5"></script>
+    <script src="js/modal-producto.js?v=1"></script>
+
+    <div class="modal-producto" id="modal-producto" hidden>
+        <button type="button" class="modal-producto-fondo" data-cerrar-modal aria-label="Cerrar ficha"></button>
+        <div
+            class="modal-producto-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-producto-nombre">
+            <button type="button" class="modal-producto-cerrar" data-cerrar-modal aria-label="Cerrar">×</button>
+            <img class="modal-producto-imagen" alt="">
+            <div class="modal-producto-info">
+                <span class="modal-producto-badge" hidden></span>
+                <span class="modal-producto-categoria"></span>
+                <h2 id="modal-producto-nombre"></h2>
+                <p class="modal-producto-descripcion"></p>
+                <p class="modal-producto-stock"></p>
+                <p class="modal-producto-precios"></p>
+                <div class="modal-producto-cantidad">
+                    <button type="button" data-cantidad="-1" aria-label="Disminuir cantidad">−</button>
+                    <input type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad">
+                    <button type="button" data-cantidad="1" aria-label="Aumentar cantidad">+</button>
+                </div>
+                <button type="button" class="modal-producto-agregar">Agregar al carrito</button>
+            </div>
+        </div>
+    </div>
     <script src="js/checkout-enlace.js"></script>
 
 

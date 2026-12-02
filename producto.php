@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/includes/productos.php';
+require_once __DIR__ . '/includes/promociones.php';
 
 agprRequiereTablas($conexion);
 
@@ -18,6 +19,10 @@ $id = filter_input(
 );
 
 $producto = $id ? obtenerProducto($conexion, $id, true) : null;
+$promoDetalle = $producto ? promocionDeProducto($conexion, (int) $producto['id']) : null;
+$precioOfertaDetalle = ($producto && $promoDetalle)
+    ? agprPrecioOferta($producto['precio'], $promoDetalle['porcentaje'])
+    : null;
 
 if (!$producto) {
     http_response_code(404);
@@ -45,7 +50,7 @@ if ($producto) {
         <?= $producto ? escapar($producto["nombre"]) : "Producto no encontrado" ?> | AGPR
     </title>
 
-    <link rel="icon" type="image/png" href="img/isotipo.png">
+    <link rel="icon" type="image/png" href="img/isotipo.png?v=logo-alpha-2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +67,7 @@ if ($producto) {
         <div class="contenedor-header">
 
             <a href="index.php" class="marca" aria-label="AGPR - Inicio">
-                <img src="img/logo.png" alt="Logotipo AGPR" class="logo">
+                <img src="img/logo.png?v=logo-alpha-2" alt="Logotipo AGPR" class="logo">
             </a>
 
             <nav class="menu" aria-label="Navegación principal">
@@ -141,7 +146,13 @@ if ($producto) {
                     </p>
 
                     <div class="detalle-precio">
-                        $<?= number_format($producto["precio"], 0) ?> MXN
+                        <?php if ($precioOfertaDetalle): ?>
+                            <span class="rebaja-badge">Rebaja <?= (int) $promoDetalle['porcentaje'] ?>%</span>
+                            <s>$<?= number_format($producto["precio"], 0) ?> MXN</s>
+                            $<?= number_format($precioOfertaDetalle, 0) ?> MXN
+                        <?php else: ?>
+                            $<?= number_format($producto["precio"], 0) ?> MXN
+                        <?php endif; ?>
                     </div>
 
                     <p class="detalle-estado">
@@ -154,6 +165,9 @@ if ($producto) {
                         type="button"
                         class="btn-agregar detalle-boton"
                         data-id="<?= (int) $producto["id"] ?>"
+                        <?php if ($precioOfertaDetalle): ?>
+                        data-precio-oferta="<?= (int) $precioOfertaDetalle ?>"
+                        <?php endif; ?>
                         <?= $producto["stock"] < 1 ? 'disabled' : '' ?>>
                         <?= $producto["stock"] < 1 ? 'Agotado' : 'Agregar al carrito' ?>
                     </button>
@@ -325,7 +339,7 @@ if ($producto) {
 
     <footer class="footer-agpr">
   <div class="footer-agpr-grid">
-    <div class="footer-marca"><img src="img/logo.png" alt="AGPR"><p>Equipa tu ruta. Accesorios para acompañarte en cada kilómetro.</p><div class="footer-redes" aria-label="Redes sociales ilustrativas"><span title="Instagram (demostración)" aria-label="Instagram">◎</span><span title="Facebook (demostración)" aria-label="Facebook">f</span><span title="WhatsApp (demostración)" aria-label="WhatsApp">✆</span></div></div>
+    <div class="footer-marca"><img src="img/logo.png?v=logo-alpha-2" alt="AGPR"><p>Equipa tu ruta. Accesorios para acompañarte en cada kilómetro.</p><div class="footer-redes" aria-label="Redes sociales ilustrativas"><span title="Instagram (demostración)" aria-label="Instagram">◎</span><span title="Facebook (demostración)" aria-label="Facebook">f</span><span title="WhatsApp (demostración)" aria-label="WhatsApp">✆</span></div></div>
     <div><h3>Explora</h3><a href="index.php">Inicio</a><a href="catalogo.php">Catálogo</a><a href="index.php#nosotros">Nosotros</a><a href="index.php#contacto">Contacto</a></div>
     <div><h3>Categorías</h3><a href="catalogo.php?categoria=cascos">Cascos</a><a href="catalogo.php?categoria=guantes">Guantes</a><a href="catalogo.php?categoria=soportes">Soportes</a><a href="catalogo.php?categoria=intercomunicadores">Intercomunicadores</a></div>
     <div><h3>Atención</h3><p>Morelia, Michoacán</p><p>Lun–Sáb · 9:00 a 18:00</p><p>contacto@agpr.example</p><a href="login.php">Mi cuenta</a><small>Datos de demostración</small></div>
