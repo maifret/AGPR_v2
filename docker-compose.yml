@@ -1,0 +1,39 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      AGPR_DB_HOST: db
+      AGPR_DB_NAME: agpr_v2_db
+      AGPR_DB_USER: agpr
+      AGPR_DB_PASSWORD: agpr
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: agpr_v2_db
+      MYSQL_USER: agpr
+      MYSQL_PASSWORD: agpr
+      MYSQL_ROOT_PASSWORD: agpr_root
+    volumes:
+      - agpr_v2_mysql:/var/lib/mysql
+      - ./sql/esquema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+      - ./docker/privilegios.sql:/docker-entrypoint-initdb.d/02-privilegios.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -uroot -pagpr_root -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+volumes:
+  agpr_v2_mysql:

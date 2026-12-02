@@ -7,12 +7,14 @@
     <meta name="description" content="AGPR: accesorios para motociclistas. Equipa tu ruta con estilo, comodidad y seguridad.">
     <title>AGPR | Equipa tu ruta</title>
 
-    <link rel="icon" type="image/png" href="img/isotipo.png">
+    <link rel="icon" type="image/png" href="img/isotipo.png?v=logo-alpha-2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/casco.css?v=7">
+    <link rel="stylesheet" href="css/identidad.css?v=5">
 
     <style>
         /* RAIDER: tarjeta de presentación en Nosotros */
@@ -173,7 +175,7 @@
         <div class="contenedor-header">
 
             <a href="index.php" class="marca" aria-label="AGPR - Inicio">
-                <img src="img/logo.png" alt="Logotipo AGPR" class="logo">
+                <img src="img/logo.png?v=logo-alpha-2" alt="Logotipo AGPR" class="logo">
             </a>
 
             <nav class="menu" aria-label="Navegación principal">
@@ -218,28 +220,149 @@
     <main>
 
         <!-- PORTADA -->
-        <section id="inicio" class="hero">
-            <div class="hero-contenido">
-                <span class="hero-etiqueta">ACCESORIOS PARA MOTOCICLETAS</span>
+        <div class="historia-casco" id="historia-casco" style="--explosion: 0">
+            <section id="inicio" class="hero">
+                <div class="hero-contenido">
+                    <span class="hero-etiqueta">ACCESORIOS PARA MOTOCICLETAS</span>
 
-                <h1>EQUIPA <span>TU RUTA</span></h1>
+                    <h1>EQUIPA <span>TU RUTA</span></h1>
 
-                <p>
-                    Calidad, estilo y rendimiento en cada kilómetro.
-                    Encuentra los mejores accesorios para tu motocicleta.
-                </p>
+                    <p>
+                        Calidad, estilo y rendimiento en cada kilómetro.
+                        Encuentra los mejores accesorios para tu motocicleta.
+                    </p>
 
-                <a href="catalogo.php" class="btn-principal">
-                    Explorar productos
-                </a>
+                    <a href="catalogo.php" class="btn-principal" id="explorar-productos">
+                        Explorar productos
+                    </a>
+                </div>
+            </section>
+
+            <div class="casco-escena" id="casco-escena" role="img" aria-label="Casco integral rojo que se acomoda en el motociclista">
+                <img
+                    class="casco-rider"
+                    id="casco-rider"
+                    src="img/motociclista.png"
+                    alt="">
+                <div class="casco-vuelo">
+                    <div class="casco-fotos" aria-hidden="true">
+                        <img class="casco-foto" src="img/casco-armado.png" alt="">
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <section class="identidad" id="quienes-somos" aria-labelledby="titulo-identidad">
+            <div class="identidad-encabezado">
+                <div>
+                    <span class="seccion-etiqueta">AGPR</span>
+                    <h2 id="titulo-identidad">La casa detrás del equipo</h2>
+                </div>
+                <p class="identidad-indice">Pista · Equipo · Ruta</p>
+            </div>
+
+            <div class="identidad-composicion">
+                <article class="identidad-pieza identidad-pieza-hero">
+                    <figure>
+                        <img
+                            src="img/jorge-martin-pramac-racingmotogp-round-260nw-2382296165.png"
+                            alt="Piloto de competición levantando la rueda delantera y señalando la pista"
+                            width="390"
+                            height="280"
+                            loading="lazy">
+                    </figure>
+                    <div class="identidad-copia">
+                        <span>01</span>
+                        <h3>Quiénes somos</h3>
+                        <p>
+                            AGPR es el anaquel de quien rueda. Juntamos
+                            protección y piezas de la moto para que armes
+                            tu equipo en un solo lugar.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="identidad-pieza identidad-pieza-invertida">
+                    <figure>
+                        <img
+                            src="img/ducati-lenovo-team-rider-francesco-bagnaia-of-italy-waves-to-fans-during-the-motogp-class.png"
+                            alt="Piloto de rojo saludando al público desde la moto"
+                            width="612"
+                            height="409"
+                            loading="lazy">
+                    </figure>
+                    <div class="identidad-copia">
+                        <span>02</span>
+                        <h3>Nuestra misión</h3>
+                        <p>
+                            Poner a la vista cascos, ropa y refacciones con
+                            precio claro, para que salgas a la ruta sabiendo
+                            qué llevas.
+                        </p>
+                    </div>
+                </article>
+
+                <div class="identidad-duo">
+                    <article class="identidad-pieza identidad-pieza-cubierta">
+                        <figure>
+                            <img
+                                src="img/topshot-bk8-gresini-racing-motogp-teams-spanish-motogp-rider-alex-marquez-celebrates-winning.png"
+                                alt="Piloto celebrando con el pulgar en alto junto a su moto"
+                                width="612"
+                                height="408"
+                                loading="lazy">
+                        </figure>
+                        <div class="identidad-copia">
+                            <span>03</span>
+                            <h3>Visión</h3>
+                            <p>
+                                Que preparar la moto y el equipo se sienta tan
+                                directo como subirte y arrancar.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="identidad-pieza identidad-pieza-cubierta">
+                        <figure>
+                            <img
+                                src="img/buriram-thailand-motogp-podium-riders-with-alex-marquez-of-spain-and-gresini-racing-motogp.png"
+                                alt="Tres pilotos en el podio durante la celebración"
+                                width="612"
+                                height="408"
+                                loading="lazy">
+                        </figure>
+                        <div class="identidad-copia">
+                            <span>04</span>
+                            <h3>Objetivo</h3>
+                            <p>
+                                Ofrecer un catálogo de demostración completo,
+                                de la mica al parche de la llanta, para elegir
+                                con calma antes de comprar.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="identidad-mascota"
+                id="mascota-hablar"
+                aria-label="Comunícate con el mejor equipo">
+                <img
+                    src="img/raider.png"
+                    alt="Raider, pantera motociclista de AGPR"
+                    width="320"
+                    height="420">
+                <span>Comunícate con el mejor equipo</span>
+            </button>
         </section>
 
         <!-- CATEGORÍAS -->
         <section id="productos" class="categorias">
 
             <span class="seccion-etiqueta">ENCUENTRA TU EQUIPAMIENTO</span>
-            <h2>Nuestras categorías</h2>
+            <h2>TODO LO QUE BUSCAS, EN UN SOLO LUGAR</h2>
 
             <div class="contenedor-categorias">
 
@@ -561,7 +684,7 @@
         <div class="footer-agpr-grid">
 
             <div class="footer-marca">
-                <img src="img/logo.png" alt="AGPR">
+                <img src="img/logo.png?v=logo-alpha-2" alt="AGPR">
 
                 <p>
                     Equipa tu ruta. Accesorios para acompañarte
@@ -623,22 +746,24 @@
 
     <!-- FUNCIONES EXISTENTES -->
     <script src="js/script.js"></script>
+    <script src="js/casco.js?v=6"></script>
     <script src="js/contacto.js"></script>
     <script src="js/checkout-enlace.js"></script>
 
     <!-- INTEGRACIÓN DE RAIDER CON SU TARJETA -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const tarjeta = document.getElementById(
-                'presentacion-raider'
+            const tarjetas = document.querySelectorAll(
+                '#presentacion-raider, #mascota-hablar'
             );
 
             const botonRaider = document.querySelector(
                 '.boton-asistente'
             );
 
-            // La tarjeta abre el chat existente.
-            if (tarjeta && botonRaider) {
+            // La tarjeta y la mascota abren el chat existente.
+            if (botonRaider) {
+                tarjetas.forEach(function (tarjeta) {
                 tarjeta.addEventListener('click', function () {
                     const chat = document.getElementById('agpr-chat');
 
@@ -653,6 +778,7 @@
                     }
 
                     botonRaider.click();
+                });
                 });
             }
 

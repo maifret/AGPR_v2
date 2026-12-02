@@ -109,7 +109,7 @@ function escapar($valor) {
     <link
         rel="icon"
         type="image/png"
-        href="img/isotipo.png">
+        href="img/isotipo.png?v=logo-alpha-2">
 
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap"
@@ -117,6 +117,7 @@ function escapar($valor) {
 
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/seguimiento.css?v=1">
 
     <style>
         .cuenta-contenedor {
@@ -335,7 +336,7 @@ function escapar($valor) {
             <a class="marca" href="index.php">
                 <img
                     class="logo"
-                    src="img/logo.png"
+                    src="img/logo.png?v=logo-alpha-2"
                     alt="AGPR">
             </a>
 
@@ -479,10 +480,6 @@ function escapar($valor) {
                             compras y revisa su estado.
                         </p>
 
-                        <span class="cuenta-proximamente">
-                            PRÓXIMAMENTE
-                        </span>
-
                     </article>
 
                     <article class="cuenta-tarjeta">
@@ -543,14 +540,17 @@ function escapar($valor) {
                     </article>
 
                 </div>
+
+                <div id="historial-pedidos" class="historial-pedidos"></div>
+
 <div class="cuenta-aviso">
 
     <strong>Bienvenido a AGPR:</strong>
 
     Tu cuenta está registrada en nuestra base de datos.
-    Próximamente podrás consultar tus pedidos,
-    administrar tus direcciones y guardar tus
-    productos favoritos.
+    El seguimiento de tus pedidos de prueba aparece aquí.
+    Próximamente podrás administrar tus direcciones y
+    guardar tus productos favoritos.
 
 </div>
 
@@ -567,7 +567,7 @@ function escapar($valor) {
             <div class="footer-marca">
 
                 <img
-                    src="img/logo.png"
+                    src="img/logo.png?v=logo-alpha-2"
                     alt="AGPR">
 
                 <p>
@@ -644,7 +644,17 @@ function escapar($valor) {
 
     </footer>
 
+    <script src="js/seguimiento.js?v=1"></script>
     <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const historial = document.getElementById('historial-pedidos');
+
+            if (historial && window.AGPRSeguimiento) {
+                AGPRSeguimiento.pintarHistorial(historial);
+            }
+        });
+    </script>
 
 </body>
 </html>
