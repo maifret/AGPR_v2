@@ -22,12 +22,12 @@ function h($valor): string
     <title>Pago de prueba | AGPR</title>
     <link rel="icon" href="img/isotipo.png?v=logo-alpha-2">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
     <style>
         body { background: #101012; }
         .sandbox { width: min(640px, calc(100% - 32px)); margin: 40px auto 64px; }
         .sandbox-tarjeta { background: #18181b; border: 1px solid #34343a; border-radius: 16px; padding: 24px; }
-        .sandbox h1 { margin: 8px 0; }
+        .sandbox h1 { margin: 0 0 8px; }
         .sandbox p, .sandbox li { color: #d0d0d4; }
         .sandbox-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
         .sandbox-acciones button { border: 0; border-radius: 8px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
@@ -44,7 +44,6 @@ function h($valor): string
             <h1>No encontramos el pedido</h1>
             <p><a href="checkout.php">Volver al checkout</a></p>
         <?php else: ?>
-            <span class="seccion-etiqueta">MODO DE PRUEBA · <?= h($marca) ?></span>
             <h1><?= h($pedido['folio']) ?></h1>
             <p>
                 Las llaves de <?= h($marca) ?> todavía no están en el entorno,

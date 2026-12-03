@@ -43,21 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['salir'])) {
     exit;
 }
 
+require_once __DIR__ . '/includes/cuenta_panel.php';
+
 try {
 
-    // Obtener los datos reales del usuario
-    $consulta = $conexion->prepare(
-        "SELECT id, nombre, correo, rol
-         FROM usuarios
-         WHERE id = ?
-         LIMIT 1"
-    );
-
-    $consulta->execute([
-        $_SESSION['agpr_usuario_id']
-    ]);
-
-    $usuario = $consulta->fetch(PDO::FETCH_ASSOC);
+    $usuario = agprConfigDeCuenta($conexion, (int) $_SESSION['agpr_usuario_id']);
 
     if (!$usuario) {
 
@@ -74,6 +64,13 @@ try {
     $nombre = $usuario['nombre'];
     $correo = $usuario['correo'];
     $rol = $usuario['rol'];
+    $cuentaInicial = [
+        'csrf' => $_SESSION['agpr_csrf'],
+        'pedidos' => agprPedidosDeCuenta($conexion, (int) $usuario['id'], $correo),
+        'direcciones' => agprDireccionesDeCuenta($conexion, (int) $usuario['id']),
+        'favoritos' => agprFavoritosDeCuenta($conexion, (int) $usuario['id']),
+        'config' => $usuario,
+    ];
 
     $_SESSION['agpr_usuario'] = $nombre;
     $_SESSION['agpr_rol'] = $rol;
@@ -93,6 +90,8 @@ function escapar($valor) {
         'UTF-8'
     );
 }
+require_once __DIR__ . '/includes/visualizaciones.php';
+agprRegistrarVista($conexion, 'cuenta');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -115,9 +114,9 @@ function escapar($valor) {
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/pulido.css">
-    <link rel="stylesheet" href="css/seguimiento.css?v=1">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
+    <link rel="stylesheet" href="css/pulido.css?v=headers-1">
+    <link rel="stylesheet" href="css/cuenta.css?v=1">
 
     <style>
         .cuenta-contenedor {
@@ -132,18 +131,10 @@ function escapar($valor) {
             margin-bottom: 30px;
         }
 
-        .cuenta-etiqueta {
-            color: #e32735;
-            font-family: 'Rajdhani', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
         .cuenta-encabezado h1 {
             font-family: 'Rajdhani', sans-serif;
             font-size: clamp(36px, 5vw, 52px);
-            margin: 10px 0;
+            margin: 0 0 10px;
         }
 
         .cuenta-encabezado p {
@@ -375,17 +366,13 @@ function escapar($valor) {
 
         <div class="cuenta-encabezado">
 
-            <span class="cuenta-etiqueta">
-                AGPR / MI CUENTA
-            </span>
-
             <h1>
                 ¡BIENVENIDO A TU RUTA!
             </h1>
 
             <p>
-                Administra tu perfil y explora las
-                próximas funciones de tu cuenta AGPR.
+                Administra tus pedidos, direcciones,
+                favoritos y los datos de tu cuenta.
             </p>
 
         </div>
@@ -467,92 +454,35 @@ function escapar($valor) {
 
                 <div class="cuenta-tarjetas">
 
-                    <article class="cuenta-tarjeta">
-
-                        <span class="cuenta-icono">
-                            📦
-                        </span>
-
+                    <button class="cuenta-tarjeta" type="button" data-cuenta-vista="pedidos">
+                        <span class="cuenta-icono">📦</span>
                         <h3>Mis pedidos</h3>
+                        <p>Consulta el historial de tus compras y revisa su estado.</p>
+                        <span class="cuenta-resumen" data-cuenta-conteo="pedidos"><?= count($cuentaInicial['pedidos']) === 1 ? '1 pedido' : count($cuentaInicial['pedidos']) . ' pedidos' ?></span>
+                    </button>
 
-                        <p>
-                            Consulta el historial de tus
-                            compras y revisa su estado.
-                        </p>
-
-                    </article>
-
-                    <article class="cuenta-tarjeta">
-
-                        <span class="cuenta-icono">
-                            📍
-                        </span>
-
+                    <button class="cuenta-tarjeta" type="button" data-cuenta-vista="direcciones">
+                        <span class="cuenta-icono">📍</span>
                         <h3>Mis direcciones</h3>
+                        <p>Guarda y administra tus direcciones de entrega.</p>
+                        <span class="cuenta-resumen" data-cuenta-conteo="direcciones"><?= count($cuentaInicial['direcciones']) === 1 ? '1 dirección' : count($cuentaInicial['direcciones']) . ' direcciones' ?></span>
+                    </button>
 
-                        <p>
-                            Guarda y administra tus
-                            direcciones de entrega.
-                        </p>
-
-                        <span class="cuenta-proximamente">
-                            PRÓXIMAMENTE
-                        </span>
-
-                    </article>
-
-                    <article class="cuenta-tarjeta">
-
-                        <span class="cuenta-icono">
-                            ❤️
-                        </span>
-
+                    <button class="cuenta-tarjeta" type="button" data-cuenta-vista="favoritos">
+                        <span class="cuenta-icono">❤️</span>
                         <h3>Mis favoritos</h3>
+                        <p>Encuentra rápidamente los accesorios que más te gustan.</p>
+                        <span class="cuenta-resumen" data-cuenta-conteo="favoritos"><?= count($cuentaInicial['favoritos']) === 1 ? '1 favorito' : count($cuentaInicial['favoritos']) . ' favoritos' ?></span>
+                    </button>
 
-                        <p>
-                            Encuentra rápidamente los
-                            accesorios que más te gustan.
-                        </p>
-
-                        <span class="cuenta-proximamente">
-                            PRÓXIMAMENTE
-                        </span>
-
-                    </article>
-
-                    <article class="cuenta-tarjeta">
-
-                        <span class="cuenta-icono">
-                            ⚙️
-                        </span>
-
+                    <button class="cuenta-tarjeta" type="button" data-cuenta-vista="configuracion">
+                        <span class="cuenta-icono">⚙️</span>
                         <h3>Configuración</h3>
-
-                        <p>
-                            Actualiza tus datos personales
-                            y preferencias de cuenta.
-                        </p>
-
-                        <span class="cuenta-proximamente">
-                            PRÓXIMAMENTE
-                        </span>
-
-                    </article>
+                        <p>Actualiza tus datos personales y preferencias de cuenta.</p>
+                        <span class="cuenta-resumen">Nombre, correo y contraseña</span>
+                    </button>
 
                 </div>
-
-                <div id="historial-pedidos" class="historial-pedidos"></div>
-
-<div class="cuenta-aviso">
-
-    <strong>Bienvenido a AGPR:</strong>
-
-    Tu cuenta está registrada en nuestra base de datos.
-    El seguimiento de tus pedidos de prueba aparece aquí.
-    Próximamente podrás administrar tus direcciones y
-    guardar tus productos favoritos.
-
-</div>
 
             </section>
 
@@ -644,17 +574,17 @@ function escapar($valor) {
 
     </footer>
 
-    <script src="js/seguimiento.js?v=1"></script>
+    <dialog class="cuenta-dialogo" id="cuenta-dialogo" aria-labelledby="cuenta-dialogo-titulo">
+        <div class="cuenta-dialogo-barra">
+            <button class="cuenta-dialogo-volver" type="button" data-cuenta-volver hidden>Volver</button>
+            <h2 id="cuenta-dialogo-titulo">Tu cuenta</h2>
+            <button class="cuenta-dialogo-cerrar" type="button" data-cuenta-cerrar>Cerrar</button>
+        </div>
+        <div id="cuenta-dialogo-cuerpo"></div>
+    </dialog>
+    <script type="application/json" id="cuenta-datos"><?= json_encode($cuentaInicial, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <script src="js/script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const historial = document.getElementById('historial-pedidos');
-
-            if (historial && window.AGPRSeguimiento) {
-                AGPRSeguimiento.pintarHistorial(historial);
-            }
-        });
-    </script>
+    <script src="js/cuenta.js?v=2"></script>
 
 </body>
 </html>

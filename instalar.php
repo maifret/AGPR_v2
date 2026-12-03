@@ -104,13 +104,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Instalar AGPR</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
+    <link rel="stylesheet" href="css/admin.css?v=headers-1">
 </head>
 <body class="admin-body">
 <main class="admin-main">
     <section class="admin-panel">
-        <span class="admin-kicker">AGPR</span>
         <h1>Preparar base de datos</h1>
         <p class="admin-nota">Crea las tablas de productos, empleados, puestos y privilegios. No borra cuentas que ya existan.</p>
 

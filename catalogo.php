@@ -5,8 +5,10 @@ require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/includes/productos.php';
 require_once __DIR__ . '/includes/rebajas.php';
 require_once __DIR__ . '/includes/promociones.php';
+require_once __DIR__ . '/includes/visualizaciones.php';
 
 agprRequiereTablas($conexion);
+agprRegistrarVista($conexion, 'catalogo');
 
 $categorias = ['todos' => 'Todos los productos'];
 
@@ -122,8 +124,8 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
+    <link rel="stylesheet" href="css/pulido.css?v=headers-1">
 
     <style>
         /* =====================================
@@ -131,7 +133,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
            ===================================== */
 
         .catalogo.catalogo-refinado {
-            padding: 42px 5% 90px;
+            padding: 28px 5% 90px;
             background: linear-gradient(
                 180deg,
                 rgba(16, 16, 16, .96),
@@ -145,39 +147,10 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
             margin: 0 auto;
         }
 
-        .catalogo-migas {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            justify-content: center;
-            color: #aaa;
-            font-size: 13px;
-            margin-bottom: 26px;
-        }
-
-        .catalogo-migas a {
-            color: #bdbdbd;
-            text-decoration: none;
-        }
-
-        .catalogo-migas a:hover {
-            color: #f04a50;
-        }
-
-        .catalogo-migas span[aria-current] {
-            color: #eee;
-        }
-
         .catalogo-refinado-titulo {
             max-width: 780px;
             margin: 0 auto 28px;
             text-align: center;
-        }
-
-        .catalogo-refinado-titulo .seccion-etiqueta {
-            display: block;
-            margin-bottom: 10px;
         }
 
         .catalogo-refinado-titulo h1 {
@@ -344,11 +317,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
         @media (max-width: 650px) {
             .catalogo.catalogo-refinado {
-                padding: 26px 5% 65px;
-            }
-
-            .catalogo-migas {
-                margin-bottom: 19px;
+                padding: 18px 5% 65px;
             }
 
             .catalogo-refinado-titulo {
@@ -445,28 +414,7 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
 
             <div class="catalogo-refinado-interior">
 
-                <nav
-                    class="catalogo-migas"
-                    aria-label="Ruta de navegación">
-
-                    <a href="index.php">Inicio</a>
-                    <span aria-hidden="true">/</span>
-                    <a href="catalogo.php">Productos</a>
-
-                    <?php if ($categoria !== "todos"): ?>
-                        <span aria-hidden="true">/</span>
-                        <span aria-current="page">
-                            <?= escapar($titulo) ?>
-                        </span>
-                    <?php endif; ?>
-
-                </nav>
-
                 <div class="catalogo-refinado-titulo">
-
-                    <span class="seccion-etiqueta">
-                        CATÁLOGO AGPR
-                    </span>
 
                     <h1><?= escapar($titulo) ?></h1>
 
@@ -525,7 +473,6 @@ $descripcionCategoria = $descripciones[$categoria] ?? $descripciones['todos'];
                 <?php if ($ofertasDestacadas): ?>
                     <section class="rebajas" aria-labelledby="titulo-rebajas">
                         <div class="rebajas-encabezado">
-                            <span class="seccion-etiqueta">OFERTAS</span>
                             <h2 id="titulo-rebajas">Rebajas de la semana</h2>
                         </div>
 

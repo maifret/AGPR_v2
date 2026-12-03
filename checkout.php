@@ -8,6 +8,10 @@
  * No almacena información bancaria.
  * No requiere conexión a MySQL.
  */
+
+require_once __DIR__ . '/includes/visualizaciones.php';
+
+agprRegistrarVistaSilenciosa('checkout');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -123,18 +127,10 @@
             margin-bottom: 30px;
         }
 
-        .eyebrow {
-            color: var(--rojo);
-            font-family: 'Rajdhani', sans-serif;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
         h1 {
             font-size: clamp(36px, 5vw, 54px);
             line-height: 1.1;
-            margin: 8px 0 12px;
+            margin: 0 0 12px;
         }
 
         .subtitulo {
@@ -190,7 +186,8 @@
             color: #ddd;
         }
 
-        .campo input {
+        .campo input,
+        .campo select {
             width: 100%;
             background: #101012;
             color: white;
@@ -201,7 +198,8 @@
             transition: border-color .2s;
         }
 
-        .campo input:focus {
+        .campo input:focus,
+        .campo select:focus {
             border-color: var(--rojo);
             box-shadow: 0 0 0 3px rgba(227,39,53,.12);
         }
@@ -543,10 +541,6 @@
         <div id="checkout">
 
             <div class="encabezado-pago">
-                <span class="eyebrow">
-                    AGPR · EQUIPA TU RUTA
-                </span>
-
                 <h1>FINALIZAR COMPRA</h1>
 
                 <p class="subtitulo">
@@ -765,10 +759,6 @@
                  aria-hidden="true">
                 ✓
             </div>
-
-            <span class="eyebrow">
-                AGPR · EQUIPA TU RUTA
-            </span>
 
             <h1>¡PEDIDO CONFIRMADO!</h1>
 
@@ -1137,7 +1127,9 @@
                 dateStyle: 'full',
                 timeStyle: 'short'
             }).format(entrega);
-            pedido.paso = pedido.estado === 'pagado' ? 1 : 0;
+            if (!Number.isInteger(pedido.paso)) {
+                pedido.paso = pedido.estado === 'pagado' ? 1 : 0;
+            }
 
             if (window.AGPRSeguimiento) {
                 AGPRSeguimiento.guardar(pedido);
@@ -1222,7 +1214,71 @@
          * INICIALIZACIÓN
          */
 
+        async function cargarEntregaGuardada() {
+            try {
+                const respuesta = await fetch('api/entrega.php', { credentials: 'same-origin' });
+                if (!respuesta.ok) return;
+                const datos = await respuesta.json();
+                if (!datos || !datos.correo) return;
+
+                const ponerSiVacio = (id, valor) => {
+                    const campo = document.getElementById(id);
+                    if (campo && campo.value === '' && valor) campo.value = valor;
+                };
+                const aplicar = (direccion) => {
+                    if (!direccion) return;
+                    const partes = String(direccion.nombre || '').trim().split(/\s+/);
+                    const asignar = (id, valor) => {
+                        const campo = document.getElementById(id);
+                        if (campo) campo.value = valor || '';
+                    };
+                    asignar('nombre', partes.shift() || '');
+                    asignar('apellido', partes.join(' '));
+                    asignar('telefono', direccion.telefono || datos.telefono || '');
+                    asignar('direccion', direccion.calle || '');
+                    asignar('ciudad', direccion.ciudad || '');
+                    asignar('estado', direccion.estado || '');
+                    asignar('cp', direccion.cp || '');
+                };
+
+                ponerSiVacio('correo', datos.correo);
+                ponerSiVacio('nombre', datos.nombre);
+                ponerSiVacio('apellido', datos.apellido);
+                ponerSiVacio('telefono', datos.telefono);
+
+                const lista = Array.isArray(datos.direcciones) ? datos.direcciones : [];
+                const inicial = lista.find((item) => Number(item.predeterminada) === 1) || lista[0];
+                if (inicial) aplicar(inicial);
+                if (lista.length < 1) return;
+
+                const campos = document.querySelector('#formulario-pago .campos');
+                if (!campos || document.getElementById('direccion-guardada')) return;
+                const bloque = document.createElement('div');
+                bloque.className = 'campo ancho-completo';
+                const etiqueta = document.createElement('label');
+                etiqueta.htmlFor = 'direccion-guardada';
+                etiqueta.textContent = 'Dirección guardada';
+                const select = document.createElement('select');
+                select.id = 'direccion-guardada';
+                lista.forEach((item) => {
+                    const opcion = document.createElement('option');
+                    opcion.value = String(item.id);
+                    opcion.textContent = item.alias + (Number(item.predeterminada) === 1 ? ' · predeterminada' : '');
+                    if (inicial && String(item.id) === String(inicial.id)) opcion.selected = true;
+                    select.append(opcion);
+                });
+                select.addEventListener('change', () => {
+                    aplicar(lista.find((item) => String(item.id) === select.value));
+                });
+                bloque.append(etiqueta, select);
+                campos.prepend(bloque);
+            } catch (error) {
+                // La compra sigue disponible sin las direcciones guardadas.
+            }
+        }
+
         async function iniciarCheckout() {
+            await cargarEntregaGuardada();
             try {
                 const respuesta = await fetch('api/productos.php', {
                     credentials: 'same-origin'

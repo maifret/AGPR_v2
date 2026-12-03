@@ -4,6 +4,7 @@
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/includes/productos.php';
 require_once __DIR__ . '/includes/promociones.php';
+require_once __DIR__ . '/includes/visualizaciones.php';
 
 agprRequiereTablas($conexion);
 
@@ -27,6 +28,8 @@ $precioOfertaDetalle = ($producto && $promoDetalle)
 if (!$producto) {
     http_response_code(404);
 }
+
+agprRegistrarVista($conexion, 'producto', $producto ? (int) $producto['id'] : null);
 
 $relacionados = [];
 
@@ -57,8 +60,8 @@ if ($producto) {
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
+    <link rel="stylesheet" href="css/pulido.css?v=headers-1">
 </head>
 <body>
 
@@ -113,17 +116,6 @@ if ($producto) {
 
         <?php if ($producto): ?>
 
-            <!-- RUTA DE NAVEGACIÓN -->
-            <div class="detalle-ruta">
-                <a href="index.php">Inicio</a>
-                <span>/</span>
-                <a href="catalogo.php?categoria=<?= escapar($producto["categoria"]) ?>">
-                    <?= escapar($producto["categoria_nombre"]) ?>
-                </a>
-                <span>/</span>
-                <span><?= escapar($producto["nombre"]) ?></span>
-            </div>
-
             <!-- INFORMACIÓN PRINCIPAL -->
             <section class="detalle-producto">
 
@@ -134,10 +126,6 @@ if ($producto) {
                 </div>
 
                 <div class="detalle-informacion">
-
-                    <span class="seccion-etiqueta">
-                        <?= escapar(strtoupper($producto["categoria"])) ?>
-                    </span>
 
                     <h1><?= escapar($producto["nombre"]) ?></h1>
 
@@ -184,10 +172,6 @@ if ($producto) {
             <!-- CARACTERÍSTICAS -->
             <section class="detalle-caracteristicas">
 
-                <span class="seccion-etiqueta">
-                    CONOCE TU EQUIPAMIENTO
-                </span>
-
                 <h2>Características del producto</h2>
 
                 <ul>
@@ -201,10 +185,6 @@ if ($producto) {
             <!-- PRODUCTOS RELACIONADOS -->
             <?php if (!empty($relacionados)): ?>
                 <section class="detalle-relacionados">
-
-                    <span class="seccion-etiqueta">
-                        SIGUE EXPLORANDO
-                    </span>
 
                     <h2>También podría interesarte</h2>
 

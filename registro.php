@@ -90,6 +90,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
 }
+
+require_once __DIR__ . '/includes/visualizaciones.php';
+agprRegistrarVista($conexion, 'registro');
 ?>
 
 <!DOCTYPE html>
@@ -111,9 +114,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
 
-    <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/pulido.css?v=headers-1">
 
 </head>
 
@@ -154,14 +157,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="auth-page">
 
     <section class="auth-card">
-
-        <div class="auth-logo">
-            ✦ AGPR / CLIENTES
-        </div>
-
-        <span class="seccion-etiqueta">
-            ÚNETE A LA RUTA
-        </span>
 
         <h1>Crea tu cuenta</h1>
 

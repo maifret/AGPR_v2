@@ -1,5 +1,11 @@
 
-<!DOCTYPE html>
+<?php
+
+require_once __DIR__ . '/includes/visualizaciones.php';
+
+agprRegistrarVistaSilenciosa('inicio');
+
+?><!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -11,10 +17,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/pulido.css">
+    <link rel="stylesheet" href="css/estilos.css?v=headers-1">
+    <link rel="stylesheet" href="css/pulido.css?v=headers-1">
     <link rel="stylesheet" href="css/casco.css?v=7">
-    <link rel="stylesheet" href="css/identidad.css?v=5">
+    <link rel="stylesheet" href="css/identidad.css?v=6">
 
     <style>
         /* RAIDER: tarjeta de presentación en Nosotros */
@@ -223,8 +229,6 @@
         <div class="historia-casco" id="historia-casco" style="--explosion: 0">
             <section id="inicio" class="hero">
                 <div class="hero-contenido">
-                    <span class="hero-etiqueta">ACCESORIOS PARA MOTOCICLETAS</span>
-
                     <h1>EQUIPA <span>TU RUTA</span></h1>
 
                     <p>
@@ -255,7 +259,6 @@
         <section class="identidad" id="quienes-somos" aria-labelledby="titulo-identidad">
             <div class="identidad-encabezado">
                 <div>
-                    <span class="seccion-etiqueta">AGPR</span>
                     <h2 id="titulo-identidad">La casa detrás del equipo</h2>
                 </div>
                 <p class="identidad-indice">Pista · Equipo · Ruta</p>
@@ -476,10 +479,6 @@
 
                 <!-- HISTORIA DE AGPR -->
                 <div class="nosotros-texto">
-                    <span class="seccion-etiqueta">
-                        NUESTRA PASIÓN
-                    </span>
-
                     <h2>
                         Más que accesorios,
                         <em>pasión por rodar.</em>
@@ -513,9 +512,6 @@
             <div class="seccion-contenedor">
 
                 <div class="contacto-titulo">
-                    <span class="seccion-etiqueta">
-                        HABLEMOS DE TU PRÓXIMA RUTA
-                    </span>
                     <h2>Estamos para ayudarte</h2>
                     <p>
                         ¿Tienes dudas sobre un accesorio?
